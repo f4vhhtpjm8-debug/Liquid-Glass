@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="uk" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111321">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Liquid Glass — об'єднані туторіали</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f8f8ff;
+      --muted: rgba(245,247,255,.68);
+      --glass: rgba(255,255,255,.105);
+      --glass-strong: rgba(255,255,255,.16);
+      --edge: rgba(255,255,255,.42);
+      --shadow: rgba(0,0,0,.3);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --spring: cubic-bezier(.18,1.42,.32,1);
+    }
+    * { box-sizing: border-box; }
+    html { min-height: 100%; scroll-behavior: smooth; }
+    body {
+      min-height: 100vh; margin: 0; overflow-x: hidden;
+      color: var(--ink);
+      font: 500 14px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      background:
+        radial-gradient(ellipse at 8% 8%, rgba(69,112,255,.40), transparent 34%),
+        radial-gradient(ellipse at 92% 18%, rgba(255,105,146,.30), transparent 30%),
+        radial-gradient(ellipse at 72% 76%, rgba(255,142,75,.24), transparent 32%),
+        linear-gradient(145deg,#10152c 0%,#171526 46%,#101522 100%);
+      -webkit-tap-highlight-color: transparent;
+    }
+    body::before, body::after {
+      content: ""; position: fixed; z-index: 0; pointer-events: none; border-radius: 50%;
+      filter: blur(54px); opacity: .45; animation: drift 18s ease-in-out infinite alternate;
+    }
+    body::before { width: 250px; height: 250px; left: -90px; top: 32%; background: #6c5dff; }
+    body::after { width: 300px; height: 300px; right: -130px; bottom: 5%; background: #e66a83; animation-delay: -8s; }
+    @keyframes drift { to { transform: translate(38px,-24px) scale(1.16); } }
+
+    .app { position:relative; z-index:1; width: min(100% - 26px, 470px); margin: 0 auto; padding: calc(16px + var(--safe-top)) 0 calc(28px + var(--safe-bottom)); }
+    .topline { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:20px; }
+    .brand { display:flex; align-items:center; gap:9px; color:var(--muted); font-size:10px; font-weight:800; letter-spacing:.17em; text-transform:uppercase; }
+    .brand-mark { width:28px;height:28px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.32);border-radius:10px;background:linear-gradient(145deg,rgba(255,255,255,.3),rgba(255,255,255,.04));box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 18px rgba(0,0,0,.2); }
+    .status { display:flex; align-items:center; gap:6px; padding:7px 10px; border-radius:999px; color:var(--muted); font-size:10px; background:rgba(255,255,255,.075); border:1px solid rgba(255,255,255,.13); }
+    .status-dot { width:6px;height:6px;border-radius:50%;background:#75f0bb;box-shadow:0 0 10px #75f0bb; }
+
+    .intro { margin: 0 2px 18px; }
+    .eyebrow { color:#a8c8ff; font-size:10px; font-weight:800; letter-spacing:.2em; text-transform:uppercase; }
+    h1 { margin:8px 0 6px; font-size:clamp(34px,9vw,47px); line-height:.98; letter-spacing:-.065em; font-weight:780; }
+    .intro p { max-width:340px; margin:12px 0 0; color:var(--muted); font-size:13px; }
+
+    /* Shared Liquid Glass material: frost + saturation + double rim + moving specular highlight. */
+    .glass {
+      position:relative; color:var(--ink);
+      background:linear-gradient(145deg,rgba(255,255,255,.19),rgba(255,255,255,.075) 42%,rgba(255,255,255,.12));
+      border:1px solid rgba(255,255,255,.28);
+      -webkit-backdrop-filter:blur(23px) saturate(175%) brightness(112%);
+      backdrop-filter:blur(23px) saturate(175%) brightness(112%);
+      box-shadow:0 18px 46px var(--shadow),0 3px 10px rgba(0,0,0,.12),inset 0 1.4px 0 rgba(255,255,255,.72),inset 0 -1px 0 rgba(255,255,255,.13),inset 0 0 25px rgba(255,255,255,.075);
+    }
+    .glass::before {
+      content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+      background:radial-gradient(ellipse 60% 55% at var(--lx,22%) var(--ly,0%),rgba(255,255,255,.32),transparent 72%),linear-gradient(125deg,rgba(255,255,255,.13),transparent 38%,rgba(120,175,255,.06) 78%,rgba(255,255,255,.1));
+      mix-blend-mode:screen;
+    }
+    .glass::after {
+      content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;
+      border:1px solid rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 1px 0 0 rgba(255,255,255,.08),inset 0 -1px 0 rgba(255,255,255,.11);
+    }
+    .glass > * { position:relative;z-index:1; }
+    .hero > .hero-bg { position:absolute; z-index:0; }
+    .music-card > * { position:relative; z-index:1; }
+    .hero { padding:20px; border-radius:30px; overflow:hidden; min-height:220px; margin-bottom:15px; }
+    .hero-bg { position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit; }
+    .hero-bg::before { content:"";position:absolute;width:230px;height:230px;right:-45px;top:-65px;border-radius:50%;background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.8),rgba(149,187,255,.35) 15%,rgba(114,104,255,.17) 44%,transparent 70%);filter:blur(2px); }
+    .hero-bg::after { content:"";position:absolute;width:180px;height:180px;left:-55px;bottom:-90px;border-radius:50%;background:radial-gradient(circle,rgba(255,155,189,.30),transparent 70%); }
+    .hero-tag { display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid rgba(255,255,255,.26);border-radius:99px;background:rgba(255,255,255,.08);font-size:9px;font-weight:800;letter-spacing:.16em; }
+    .hero h2 { max-width:260px;margin:15px 0 6px;font-size:27px;line-height:1.03;letter-spacing:-.045em; }
+    .hero p { max-width:245px;margin:0 0 17px;color:var(--muted);font-size:12px; }
+    .hero-foot { display:flex;align-items:center;justify-content:space-between;gap:12px; }
+    .micro { color:rgba(245,247,255,.58);font-size:9px;letter-spacing:.13em;text-transform:uppercase; }
+
+    /* Crystal pill from tutorial 2. */
+    .crystal-button {
+      position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:9px;
+      min-height:46px;padding:0 19px;border:1px solid rgba(255,255,255,.58);border-radius:999px;
+      color:white;font:800 11px/1 inherit;letter-spacing:.13em;text-transform:uppercase;cursor:pointer;
+      background:linear-gradient(145deg,rgba(255,255,255,.32),rgba(255,255,255,.09) 48%,rgba(160,195,255,.16));
+      -webkit-backdrop-filter:blur(28px) saturate(190%);backdrop-filter:blur(28px) saturate(190%);
+      box-shadow:0 9px 24px rgba(0,0,0,.20),inset 0 1.5px 0 rgba(255,255,255,.82),inset 0 -1px 0 rgba(255,255,255,.18),0 0 24px rgba(139,183,255,.13);
+      transition:transform .35s var(--spring),box-shadow .3s ease,border-color .3s ease;
+      touch-action:manipulation;
+    }
+    .crystal-button::before { content:"";position:absolute;inset:-70% -30%;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.36) 48%,transparent 58%);transform:translateX(-58%) rotate(8deg);transition:transform .7s ease;pointer-events:none; }
+    .crystal-button:active { transform:scale(.94,.91);box-shadow:0 4px 12px rgba(0,0,0,.18),inset 0 1px 8px rgba(255,255,255,.25); }
+    .crystal-button:active::before { transform:translateX(58%) rotate(8deg); }
+    .crystal-button:hover::before { transform:translateX(58%) rotate(8deg); }
+    .crystal-button span { position:relative;z-index:1; }
+
+    .section-head { display:flex;align-items:end;justify-content:space-between;gap:12px;margin:23px 3px 10px; }
+    .section-head h3 { margin:0;font-size:15px;letter-spacing:-.02em; }
+    .section-head span { color:var(--muted);font-size:10px; }
+
+    /* Spring switches from tutorial 1. */
+    .switch-panel { padding:15px 16px;border-radius:25px; }
+    .switch-list { display:grid;gap:5px; }
+    .switch-row { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 1px; }
+    .switch-info { display:flex;align-items:center;gap:11px;min-width:0; }
+    .switch-icon { width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.105);border:1px solid rgba(255,255,255,.15); }
+    .switch-name { font-size:12px;font-weight:700; }
+    .switch-state { margin-top:2px;color:var(--muted);font-size:10px; }
+    .switch { position:relative;width:53px;height:31px;flex:0 0 53px;padding:0;border:1px solid rgba(255,255,255,.30);border-radius:99px;background:rgba(255,255,255,.13);box-shadow:inset 0 2px 5px rgba(0,0,0,.17),inset 0 1px 0 rgba(255,255,255,.14);cursor:pointer;touch-action:manipulation; }
+    .switch[aria-checked="true"] { background:linear-gradient(135deg,#5be1a1,#18b985);border-color:rgba(255,255,255,.62);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 17px rgba(40,220,151,.18); }
+    .switch-thumb { position:absolute;left:3px;top:3px;width:23px;height:23px;border-radius:50%;background:linear-gradient(145deg,#fff,#dce8f6);box-shadow:0 2px 7px rgba(0,0,0,.3),inset 0 1px 0 white;transform:translateX(0);will-change:transform; }
+    .switch:focus-visible,.crystal-button:focus-visible,.icon-button:focus-visible,.dock-button:focus-visible { outline:2px solid #a9d4ff;outline-offset:3px; }
+
+    /* QuickLiquid-inspired optical lens / spring response. */
+    .optics-card { padding:16px;border-radius:25px;overflow:hidden; }
+    .optics-demo { position:relative;min-height:132px;display:grid;place-items:center;overflow:hidden;border-radius:19px;background:linear-gradient(125deg,#263154,#664b7a 48%,#d17d81); }
+    .optics-demo::before { content:"";position:absolute;inset:-30%;background:repeating-linear-gradient(42deg,transparent 0 27px,rgba(255,255,255,.11) 28px 30px,transparent 31px 63px);transform:rotate(-7deg);animation:shine 14s linear infinite; }
+    .optics-demo::after { content:"";position:absolute;width:160px;height:160px;right:-30px;top:-75px;border-radius:50%;background:rgba(255,211,197,.35);filter:blur(22px); }
+    @keyframes shine { to { transform:translateX(32px) rotate(-7deg); } }
+    .lens-pill { position:relative;z-index:1;width:min(78%,280px);padding:22px 15px;text-align:center;border-radius:999px;background:linear-gradient(145deg,rgba(255,255,255,.31),rgba(255,255,255,.10));border:1px solid rgba(255,255,255,.65);box-shadow:0 15px 28px rgba(0,0,0,.22),inset 0 1.5px 0 rgba(255,255,255,.86),inset 0 -1px 0 rgba(255,255,255,.22),inset 0 0 20px rgba(255,255,255,.17);-webkit-backdrop-filter:blur(19px) saturate(190%);backdrop-filter:blur(19px) saturate(190%);font-size:16px;font-weight:850;letter-spacing:.22em;text-shadow:0 2px 12px rgba(0,0,0,.2);cursor:grab;touch-action:pan-y;transition:transform .22s var(--spring); }
+    .lens-pill:active { transform:scale(.95,.91);cursor:grabbing; }
+    .lens-caption { margin:11px 1px 0;color:var(--muted);font-size:10px; }
+    .lens-caption b { color:#dce8ff; }
+
+    /* Lock-screen music card, with the copper stripe image recreated in CSS. */
+    .music-card { position:relative;overflow:hidden;padding:16px;border-radius:26px;background:linear-gradient(150deg,rgba(47,22,30,.64),rgba(32,20,35,.76)),repeating-linear-gradient(43deg,#ff8a70 0 16px,#9c3f48 16px 31px,#321d2c 31px 54px,#d56c5e 54px 70px);border:1px solid rgba(255,220,214,.48);box-shadow:0 20px 48px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.58); }
+    .music-card::before { content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,.18),transparent 35%,rgba(255,180,150,.08) 70%,rgba(255,255,255,.12)); }
+    .music-top { display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px; }
+    .music-label { color:rgba(255,238,236,.76);font-size:9px;font-weight:800;letter-spacing:.16em;text-transform:uppercase; }
+    .music-chip { padding:5px 8px;border-radius:99px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.20);font-size:9px;color:rgba(255,255,255,.78); }
+    .track { display:flex;align-items:center;gap:13px; }
+    .album { width:72px;height:72px;flex:0 0 72px;display:grid;place-items:center;border-radius:17px;overflow:hidden;background:linear-gradient(145deg,#ff9276,#5a233b 52%,#171826);border:1px solid rgba(255,255,255,.4);box-shadow:0 8px 21px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.7); }
+    .album-mark { width:39px;height:39px;border-radius:12px;border:2px solid rgba(255,255,255,.75);background:repeating-linear-gradient(135deg,rgba(255,255,255,.84) 0 3px,transparent 3px 8px);box-shadow:0 0 17px rgba(255,190,164,.4); }
+    .track-copy { min-width:0; }
+    .track-copy strong { display:block;font-size:15px;letter-spacing:-.02em; }
+    .track-copy span { display:block;margin-top:3px;color:rgba(255,239,235,.72);font-size:11px; }
+    .track-copy small { display:block;margin-top:9px;color:rgba(255,239,235,.56);font-size:9px; }
+    .timeline { margin:17px 0 7px; }
+    .timeline input { width:100%;height:5px;margin:0;display:block;accent-color:#fff;cursor:pointer; }
+    .time-row { display:flex;justify-content:space-between;color:rgba(255,239,235,.7);font-size:9px;font-variant-numeric:tabular-nums; }
+    .player-controls { display:flex;align-items:center;justify-content:center;gap:23px;margin-top:12px; }
+    .icon-button { display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.10);color:white;cursor:pointer;transition:transform .25s var(--spring),background .2s; }
+    .icon-button:active { transform:scale(.87);background:rgba(255,255,255,.25); }
+    .icon-button.primary { width:48px;height:48px;background:rgba(255,255,255,.88);color:#422638;border:0;box-shadow:0 5px 17px rgba(0,0,0,.22),inset 0 1px 0 white; }
+    .player-note { margin:12px 0 0;text-align:center;color:rgba(255,239,235,.58);font-size:9px; }
+
+    .bottom-dock { position:sticky;bottom:calc(8px + var(--safe-bottom));z-index:5;display:flex;justify-content:space-around;gap:6px;margin-top:20px;padding:8px;border-radius:22px;background:rgba(240,244,255,.13);-webkit-backdrop-filter:blur(25px) saturate(180%);backdrop-filter:blur(25px) saturate(180%);border:1px solid rgba(255,255,255,.27);box-shadow:0 12px 35px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.52); }
+    .dock-button { flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 3px;border:0;border-radius:15px;background:transparent;color:rgba(255,255,255,.68);font-size:9px;font-weight:700;cursor:pointer; }
+    .dock-button[aria-current="page"] { color:#fff;background:linear-gradient(145deg,rgba(255,255,255,.26),rgba(255,255,255,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.40); }
+    .dock-icon { font-size:17px;line-height:1; }
+    .toast { position:fixed;left:50%;bottom:calc(88px + var(--safe-bottom));z-index:10;max-width:85vw;padding:10px 14px;border-radius:99px;background:rgba(25,30,48,.83);border:1px solid rgba(255,255,255,.25);box-shadow:0 9px 30px rgba(0,0,0,.3);font-size:11px;color:white;opacity:0;transform:translate(-50%,10px);pointer-events:none;transition:opacity .25s,transform .25s; }
+    .toast.show { opacity:1;transform:translate(-50%,0); }
+    .footnote { margin:12px 5px 0;color:rgba(245,247,255,.46);font-size:9px;text-align:center; }
+    @media (min-width:650px) { .app { padding-top:28px; } .hero { min-height:240px; } .bottom-dock { position:relative;bottom:auto; } }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important; } }
+    @media (prefers-reduced-transparency:reduce) { .glass,.bottom-dock,.crystal-button,.lens-pill { background:rgba(35,42,65,.94);-webkit-backdrop-filter:none;backdrop-filter:none; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topline">
+      <div class="brand"><span class="brand-mark">✧</span> LIQUID GLASS LAB</div>
+      <div class="status"><span class="status-dot"></span><span id="engineStatus">CSS glass · ready</span></div>
+    </div>
+
+    <header class="intro">
+      <div class="eyebrow">4 tutorial styles · 1 interface</div>
+      <h1>Світло<br>всередині скла.</h1>
+      <p>Пружні перемикачі, кристалічна кнопка, оптична лінза та музичний віджет у стилі Liquid Glass.</p>
+    </header>
+
+    <section class="hero glass" data-liquid-glass aria-label="Головна скляна картка">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="hero-tag">✦ <span>CRYSTAL INTERFACE</span></div>
+      <h2>Не просто прозорість.<br>Живе скло.</h2>
+      <p>Доторкнись до кнопки — вона стискається та пружно повертається.</p>
+      <div class="hero-foot">
+        <button class="crystal-button" id="crystalAction" type="button" data-liquid-glass><span>Доторкнись до скла</span><span aria-hidden="true">↗</span></button>
+        <span class="micro">tap · spring · shine</span>
+      </div>
+    </section>
+
+    <div class="section-head"><h3>Пружні перемикачі</h3><span>як у першому туторіалі</span></div>
+    <section class="switch-panel glass" data-liquid-glass aria-label="Пружні перемикачі">
+      <div class="switch-list">
+        <div class="switch-row">
+          <div class="switch-info"><span class="switch-icon">⌁</span><div><div class="switch-name">Wi-Fi</div><div class="switch-state" id="wifiState">Увімкнено</div></div></div>
+          <button class="switch" type="button" role="switch" aria-checked="true" aria-label="Wi-Fi"><span class="switch-thumb"></span></button>
+        </div>
+        <div class="switch-row">
+          <div class="switch-info"><span class="switch-icon">ᛒ</span><div><div class="switch-name">Bluetooth</div><div class="switch-state" id="bluetoothState">Увімкнено</div></div></div>
+          <button class="switch" type="button" role="switch" aria-checked="true" aria-label="Bluetooth"><span class="switch-thumb"></span></button>
+        </div>
+        <div class="switch-row">
+          <div class="switch-info"><span class="switch-icon">✈</span><div><div class="switch-name">Авіарежим</div><div class="switch-state" id="airplaneState">Вимкнено</div></div></div>
+          <button class="switch" type="button" role="switch" aria-checked="false" aria-label="Авіарежим"><span class="switch-thumb"></span></button>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-head"><h3>Crystal / QuickLiquid</h3><span>лінза та світловий край</span></div>
+    <section class="optics-card glass" data-liquid-glass aria-label="Демонстрація оптичної лінзи">
+      <div class="optics-demo">
+        <div class="lens-pill" id="lensPill" tabindex="0" role="button" aria-label="Перевірити ефект кристалічної лінзи">CRYSTAL</div>
+      </div>
+      <p class="lens-caption"><b>Оптичний ефект:</b> матовість, відблиск, кольоровий край і пружна реакція на дотик.</p>
+    </section>
+
+    <div class="section-head"><h3>Музичний віджет</h3><span>мідний фон зі склом</span></div>
+    <section class="music-card" aria-label="Демонстраційний музичний віджет">
+      <div class="music-top"><span class="music-label">Now playing · lock screen</span><span class="music-chip">DEMO PLAYER</span></div>
+      <div class="track">
+        <div class="album" aria-hidden="true"><div class="album-mark"></div></div>
+        <div class="track-copy"><strong id="trackTitle">Copper Rain</strong><span id="trackArtist">Ambient Session</span><small>LIQUID AUDIO SERIES</small></div>
+      </div>
+      <div class="timeline"><input id="progress" type="range" min="0" max="180" value="58" aria-label="Позиція демо-треку"><div class="time-row"><span id="elapsed">0:58</span><span id="duration">3:00</span></div></div>
+      <div class="player-controls">
+        <button class="icon-button" id="previous" type="button" aria-label="Попередній трек">|◀</button>
+        <button class="icon-button primary" id="playPause" type="button" aria-label="Відтворити демо"><span id="playIcon">▶</span></button>
+        <button class="icon-button" id="next" type="button" aria-label="Наступний трек">▶|</button>
+      </div>
+      <p class="player-note">Це демонстрація інтерфейсу — звук не відтворюється.</p>
+    </section>
+
+    <nav class="bottom-dock" aria-label="Нижня скляна панель">
+      <button class="dock-button" type="button" aria-current="page"><span class="dock-icon">⌂</span><span>Головна</span></button>
+      <button class="dock-button" type="button"><span class="dock-icon">◈</span><span>Скло</span></button>
+      <button class="dock-button" type="button"><span class="dock-icon">♫</span><span>Музика</span></button>
+      <button class="dock-button" type="button" id="themeButton"><span class="dock-icon">◐</span><span>Фон</span></button>
+    </nav>
+    <p class="footnote">Зібрано з твоїх відео: spring switches · CRYSTAL pill · QuickLiquid optics · copper music card.</p>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (() => {
+    'use strict';
+    const $ = (selector) => document.querySelector(selector);
+    const toast = $('#toast');
+    let toastTimer;
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1550);
+    }
+
+    // Follow the spring equation demonstrated in tutorial 1.
+    function springThumb(thumb, target) {
+      cancelAnimationFrame(thumb._springFrame || 0);
+      let x = Number(thumb.dataset.x || 0);
+      let velocity = 0;
+      let previous = performance.now();
+      const stiffness = 300;
+      const damping = 23;
+      const tick = (now) => {
+        const dt = Math.min((now - previous) / 1000, 0.032);
+        previous = now;
+        velocity += (target - x) * stiffness * dt;
+        velocity *= Math.exp(-damping * dt);
+        x += velocity * dt;
+        const stretch = Math.min(0.15, Math.abs(velocity) * 0.00055);
+        thumb.style.transform = `translateX(${x.toFixed(2)}px) scale(${(1 + stretch).toFixed(3)}, ${(1 - stretch * .42).toFixed(3)})`;
+        thumb.dataset.x = String(x);
+        if (Math.abs(target - x) > 0.12 || Math.abs(velocity) > 0.12) {
+          thumb._springFrame = requestAnimationFrame(tick);
+        } else {
+          x = target; thumb.dataset.x = String(target);
+          thumb.style.transform = `translateX(${target}px) scale(1)`;
+        }
+      };
+      thumb._springFrame = requestAnimationFrame(tick);
+    }
+
+    const switchNames = ['Wi-Fi','Bluetooth','Авіарежим'];
+    document.querySelectorAll('.switch').forEach((control, index) => {
+      const thumb = control.querySelector('.switch-thumb');
+      const state = document.querySelectorAll('.switch-state')[index];
+      if (control.getAttribute('aria-checked') === 'true') {
+        thumb.dataset.x = '22'; thumb.style.transform = 'translateX(22px)';
+      }
+      control.addEventListener('click', () => {
+        const active = control.getAttribute('aria-checked') !== 'true';
+        control.setAttribute('aria-checked', String(active));
+        state.textContent = active ? 'Увімкнено' : 'Вимкнено';
+        springThumb(thumb, active ? 22 : 0);
+        showToast(`${switchNames[index]}: ${active ? 'увімкнено' : 'вимкнено'}`);
+      });
+    });
+
+    $('#crystalAction').addEventListener('click', () => {
+      showToast('Кристалічна кнопка активована ✦');
+      const button = $('#crystalAction');
+      button.animate([{ transform:'scale(1)' },{ transform:'scale(.92,.90)' },{ transform:'scale(1.035,.99)' },{ transform:'scale(1)' }], { duration:560, easing:'cubic-bezier(.18,1.42,.32,1)' });
+    });
+    const lensPill = $('#lensPill');
+    const lensAction = () => {
+      lensPill.animate([{ transform:'scale(1)' },{ transform:'scale(.94,.90)' },{ transform:'scale(1.045,1.02)' },{ transform:'scale(1)' }], { duration:650, easing:'cubic-bezier(.18,1.45,.32,1)' });
+      showToast('Лінза реагує на дотик');
+    };
+    lensPill.addEventListener('click', lensAction);
+    lensPill.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); lensAction(); } });
+
+    // Move the glass highlight with a mouse or finger.
+    document.querySelectorAll('[data-liquid-glass]').forEach((surface) => {
+      surface.addEventListener('pointermove', (event) => {
+        const rect = surface.getBoundingClientRect();
+        surface.style.setProperty('--lx', `${((event.clientX - rect.left) / rect.width * 100).toFixed(1)}%`);
+        surface.style.setProperty('--ly', `${((event.clientY - rect.top) / rect.height * 100).toFixed(1)}%`);
+      }, { passive:true });
+      surface.addEventListener('pointerleave', () => {
+        surface.style.setProperty('--lx','22%'); surface.style.setProperty('--ly','0%');
+      }, { passive:true });
+    });
+
+    // Demonstration-only player: buttons and progress work, but no audio file is played.
+    const tracks = [
+      { title:'Copper Rain', artist:'Ambient Session' },
+      { title:'Glass Horizon', artist:'Soft Motion' },
+      { title:'Liquid Echo', artist:'Crystal Waves' }
+    ];
+    let trackIndex = 0;
+    let playing = false;
+    let position = 58;
+    const total = 180;
+    let playerTimer = null;
+    const progress = $('#progress');
+    const time = (seconds) => `${Math.floor(seconds/60)}:${String(Math.floor(seconds%60)).padStart(2,'0')}`;
+    function renderPlayer() {
+      $('#trackTitle').textContent = tracks[trackIndex].title;
+      $('#trackArtist').textContent = tracks[trackIndex].artist;
+      progress.value = String(position);
+      $('#elapsed').textContent = time(position);
+      $('#duration').textContent = time(total);
+      $('#playIcon').textContent = playing ? 'Ⅱ' : '▶';
+      $('#playPause').setAttribute('aria-label', playing ? 'Призупинити демо' : 'Відтворити демо');
+    }
+    function stopPlayerTimer() { if (playerTimer) clearInterval(playerTimer); playerTimer = null; }
+    function setPlaying(next) {
+      playing = next; stopPlayerTimer();
+      if (playing) playerTimer = setInterval(() => {
+        position = Math.min(total, position + 1);
+        if (position >= total) { playing = false; stopPlayerTimer(); }
+        renderPlayer();
+      }, 1000);
+      renderPlayer();
+    }
+    $('#playPause').addEventListener('click', () => setPlaying(!playing));
+    function changeTrack(direction) {
+      trackIndex = (trackIndex + direction + tracks.length) % tracks.length;
+      position = 0; renderPlayer(); showToast(`Демо: ${tracks[trackIndex].title}`);
+    }
+    $('#previous').addEventListener('click', () => changeTrack(-1));
+    $('#next').addEventListener('click', () => changeTrack(1));
+    progress.addEventListener('input', () => { position = Number(progress.value); renderPlayer(); });
+    renderPlayer();
+
+    // Switch the ambient colour palette without changing the glass material.
+    const palettes = [
+      ['#10152c','#171526','#4570ff','#ff6992'],
+      ['#182325','#20231f','#47d9b3','#e9b26c'],
+      ['#21152d','#171b31','#ab78ff','#70c8ff']
+    ];
+    let paletteIndex = 0;
+    $('#themeButton').addEventListener('click', () => {
+      paletteIndex = (paletteIndex + 1) % palettes.length;
+      const [a,b,c,d] = palettes[paletteIndex];
+      document.body.style.background = `radial-gradient(ellipse at 8% 8%, ${c}66, transparent 34%), radial-gradient(ellipse at 92% 18%, ${d}55, transparent 30%), linear-gradient(145deg,${a},${b})`;
+      showToast('Колір фону змінено');
+    });
+    document.querySelectorAll('.dock-button:not(#themeButton)').forEach((button) => {
+      button.addEventListener('click', () => {
+        document.querySelectorAll('.dock-button').forEach((item) => item.removeAttribute('aria-current'));
+        button.setAttribute('aria-current','page');
+        showToast(`Розділ «${button.textContent.trim()}»`);
+        const target = button.textContent.includes('Музика') ? document.querySelector('.music-card') : button.textContent.includes('Скло') ? document.querySelector('.optics-card') : document.querySelector('.intro');
+        target.scrollIntoView({ behavior:'smooth', block:'center' });
+      });
+    });
+
+    // Optional QuickLiquid engine. Safari/iOS keeps the CSS glass fallback;
+    // Chromium can use the library's live SVG backdrop refraction when supported.
+    (async () => {
+      const status = $('#engineStatus');
+      try {
+        const chromium = /Chrome|Chromium|Edg\//.test(navigator.userAgent) && !/OPR\//.test(navigator.userAgent);
+        if (!chromium) { status.textContent = /iPhone|iPad|iPod/.test(navigator.userAgent) ? 'CSS glass · iOS' : 'CSS glass · Safari'; return; }
+        const { LiquidGlassEngine } = await import('https://esm.sh/quick-liquid');
+        document.querySelectorAll('[data-liquid-glass]').forEach((element) => {
+          try {
+            const engine = new LiquidGlassEngine(element, {
+              material:'clear', appearance:'dark', quality:'medium',
+              refractionStrength:24, chromaticAberration:.18,
+              cursorTracking:true, refractionMode:'auto'
+            });
+            if (typeof engine.enableLiquidPress === 'function') engine.enableLiquidPress();
+          } catch (error) { /* Keep the CSS fallback for this element. */ }
+        });
+        status.textContent = 'QuickLiquid · Chromium';
+      } catch (error) {
+        status.textContent = /iPhone|iPad|iPod/.test(navigator.userAgent) ? 'CSS glass · iPhone' : 'CSS glass · fallback';
+      }
+    })();
+  })();
+  </script>
+</body>
+</html>
