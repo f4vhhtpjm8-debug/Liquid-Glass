@@ -238,7 +238,9 @@
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script>
+  <script type="module">
+  import { LiquidGlassEngine } from "quick-liquid";
+
   (() => {
     'use strict';
     const $ = (selector) => document.querySelector(selector);
@@ -384,32 +386,27 @@
       });
     });
 
-    // QuickLiquid runs on every browser. Chromium gets SVG refraction;
-    // Safari/iOS gets QuickLiquid's supported CSS material + liquid-press motion.
-    (async () => {
+    // QuickLiquid is bundled locally from the pinned npm dependency.
+    // Chromium gets SVG refraction; Safari/iOS keeps the supported CSS mode.
+    (() => {
       const status = $('#engineStatus');
       const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
       const isChromium = /Chrome|Chromium|Edg/.test(navigator.userAgent) && !/OPR/.test(navigator.userAgent);
-      try {
-        const { LiquidGlassEngine } = await import('https://esm.sh/quick-liquid');
-        let initialized = 0;
-        document.querySelectorAll('[data-liquid-glass]').forEach((element) => {
-          try {
-            const engine = new LiquidGlassEngine(element, {
-              material:'clear', appearance:'dark', quality:'medium',
-              refractionStrength:24, chromaticAberration:.18,
-              cursorTracking:true, refractionMode:isChromium ? 'auto' : 'css'
-            });
-            if (typeof engine.enableLiquidPress === 'function') engine.enableLiquidPress();
-            initialized++;
-          } catch (error) { /* Keep the CSS fallback for this element. */ }
-        });
-        status.textContent = initialized
-          ? (isChromium ? 'QuickLiquid · refraction' : 'QuickLiquid · CSS + motion')
-          : (isIOS ? 'CSS glass · iPhone' : 'CSS glass · fallback');
-      } catch (error) {
-        status.textContent = isIOS ? 'CSS glass · iPhone' : 'CSS glass · fallback';
-      }
+      let initialized = 0;
+      document.querySelectorAll('[data-liquid-glass]').forEach((element) => {
+        try {
+          const engine = new LiquidGlassEngine(element, {
+            material:'clear', appearance:'dark', quality:'medium',
+            refractionStrength:24, chromaticAberration:.18,
+            cursorTracking:true, refractionMode:isChromium ? 'auto' : 'css'
+          });
+          if (typeof engine.enableLiquidPress === 'function') engine.enableLiquidPress();
+          initialized++;
+        } catch (error) { /* Keep the CSS fallback for this element. */ }
+      });
+      status.textContent = initialized
+        ? (isChromium ? 'QuickLiquid · refraction' : 'QuickLiquid · CSS + motion')
+        : (isIOS ? 'CSS glass · iPhone' : 'CSS glass · fallback');
     })();
   })();
   </script>
