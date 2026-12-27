@@ -384,27 +384,31 @@
       });
     });
 
-    // Optional QuickLiquid engine. Safari/iOS keeps the CSS glass fallback;
-    // Chromium can use the library's live SVG backdrop refraction when supported.
+    // QuickLiquid runs on every browser. Chromium gets SVG refraction;
+    // Safari/iOS gets QuickLiquid's supported CSS material + liquid-press motion.
     (async () => {
       const status = $('#engineStatus');
+      const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+      const isChromium = /Chrome|Chromium|Ed\\//.test(navigator.userAgent) && !/OPR\\//.test(navigator.userAgent);
       try {
-        const chromium = /Chrome|Chromium|Edg\//.test(navigator.userAgent) && !/OPR\//.test(navigator.userAgent);
-        if (!chromium) { status.textContent = /iPhone|iPad|iPod/.test(navigator.userAgent) ? 'CSS glass · iOS' : 'CSS glass · Safari'; return; }
         const { LiquidGlassEngine } = await import('https://esm.sh/quick-liquid');
+        let initialized = 0;
         document.querySelectorAll('[data-liquid-glass]').forEach((element) => {
           try {
             const engine = new LiquidGlassEngine(element, {
               material:'clear', appearance:'dark', quality:'medium',
               refractionStrength:24, chromaticAberration:.18,
-              cursorTracking:true, refractionMode:'auto'
+              cursorTracking:true, refractionMode:isChromium ? 'auto' : 'css'
             });
             if (typeof engine.enableLiquidPress === 'function') engine.enableLiquidPress();
+            initialized++;
           } catch (error) { /* Keep the CSS fallback for this element. */ }
         });
-        status.textContent = 'QuickLiquid · Chromium';
+        status.textContent = initialized
+          ? (isChromium ? 'QuickLiquid · refraction' : 'QuickLiquid · CSS + motion')
+          : (isIOS ? 'CSS glass · iPhone' : 'CSS glass · fallback');
       } catch (error) {
-        status.textContent = /iPhone|iPad|iPod/.test(navigator.userAgent) ? 'CSS glass · iPhone' : 'CSS glass · fallback';
+        status.textContent = isIOS ? 'CSS glass · iPhone' : 'CSS glass · fallback';
       }
     })();
   })();
