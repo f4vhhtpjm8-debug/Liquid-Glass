@@ -389,7 +389,7 @@
     (async () => {
       const status = $('#engineStatus');
       const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
-      const isChromium = /Chrome|Chromium|Ed\\//.test(navigator.userAgent) && !/OPR\\//.test(navigator.userAgent);
+      const isChromium = /Chrome|Chromium|Edg/.test(navigator.userAgent) && !/OPR/.test(navigator.userAgent);
       try {
         const { LiquidGlassEngine } = await import('https://esm.sh/quick-liquid');
         let initialized = 0;
